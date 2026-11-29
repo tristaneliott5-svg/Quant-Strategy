@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Neon Quant · Strategy Terminal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#workbench" aria-label="Neon Quant Workbench"><span class="brand-mark" aria-hidden="true">◈</span><span>NEON<span class="brand-accent">QUANT</span><small>Strategy Terminal</small></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#workbench" data-page="workbench"><span aria-hidden="true">◈</span>Workbench</a>
+        <a href="#strategy" data-page="strategy"><span aria-hidden="true">⌁</span>Strategy</a>
+        <a href="#trading" data-page="trading"><span aria-hidden="true">⇄</span>Trading</a>
+        <a href="#review" data-page="review"><span aria-hidden="true">◷</span>Review</a>
+      </nav>
+      <div class="sidebar-footer"><span class="indicator"></span><div><strong>Local workspace</strong><small id="sidebar-mode">Trade research</small></div></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="top-label"><span class="pulse" aria-hidden="true"></span> <span>Personal workspace</span> <span class="top-divider"></span> <span>Historical research</span></div>
+        <span id="clock" class="clock">--</span>
+      </header>
+      <div class="workspace">
+        <div id="status" class="notice" role="status" hidden></div>
+        <header class="hero"><div><p class="eyebrow" id="kicker"></p><h1 id="title"></h1><p class="lead" id="source"></p></div></header>
+        <div class="desk-layout"><div class="desk-main">
+        <section id="workbench" aria-label="Backtest workspace">
+          <div id="overview-cards" class="metrics"></div>
+          <div class="replay-grid">
+            <section class="panel"><header class="panel-head"><div><p class="eyebrow">Performance</p><h2>Equity Curve</h2></div><div id="chart-period" class="segments" role="group" aria-label="Chart range"><button data-range="0" aria-pressed="true">All</button><button data-range="30" aria-pressed="false">1M</button><button data-range="7" aria-pressed="false">1W</button></div></header>
+              <div class="equity-plot"><canvas id="equity" aria-label="Cumulative return curve"></canvas><span id="chart-empty">Run a strategy backtest to see the curve.</span></div><footer class="curve-caption"><span>Portfolio equity</span><span id="asof">Cumulative return</span></footer>
+            </section>
+            <section class="panel replay-controls"><header class="panel-head"><div><p class="eyebrow">Historical replay</p><h2>Market Replay</h2></div><span class="desk-badge">Historical</span></header>
+              <span id="instrument" class="instrument">—</span><strong id="quote">—</strong><p id="stamp">—</p><label for="cursor">Replay progress <output id="progress">—</output></label>
+              <input type="range" min="0" max="0" value="0" id="cursor" disabled>
+              <div class="toolbar"><button id="rewind" class="btn" aria-label="Rewind to first bar" title="Rewind" disabled>↺</button><button id="play" class="btn" disabled>Play</button><button id="step" class="btn" disabled>Next bar</button><select id="speed" aria-label="Playback speed" disabled><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
+              <dl class="quote-meta"><dt>Data source</dt><dd id="replay-source">—</dd><dt>Date range</dt><dd id="date-range">—</dd></dl>
+            </section>
+          </div>
+          <section class="panel"><header class="panel-head"><div><p class="eyebrow">Strategy matrix</p><h2>Strategy Positions</h2></div><a href="#strategy" class="desk-badge" id="strategy-count">0 strategies</a></header><div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Position</th><th>Target</th><th>Entry price</th><th>Unrealized P&L</th><th>Total Return</th><th>Latest signals</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+          <section class="panel"><header class="panel-head"><div><p class="eyebrow">Execution log</p><h2 id="log-title">Recent Signals</h2></div><div class="segments" id="event-type" role="group" aria-label="Activity type"><button data-log="signals" aria-pressed="true">Signals</button><button data-log="fills" aria-pressed="false">Simulated fills</button></div></header><div class="table-wrap"><table><thead><tr><th>Time</th><th>Strategy</th><th>Action</th><th>Price</th></tr></thead><tbody id="events"></tbody></table></div></section>
+        </section>
+        <section id="strategy" class="panel module-box" hidden><header class="panel-head"><h2>Strategy Studio</h2><button id="clear-strategy" class="btn secondary" type="button">Clear strategy</button></header>
+          <label for="draft">Strategy rules</label><textarea id="draft" maxlength="12000" rows="5" placeholder="Describe your conditions, position size and timeframe, or import a strategy file."></textarea>
+          <div class="toolbar"><div class="file-picker"><input type="file" id="strategy-file" accept=".txt,.md,.json,.py" aria-describedby="strategy-file-name"><label class="btn secondary" for="strategy-file">Choose strategy file</label><span id="strategy-file-name" aria-live="polite">No file selected</span></div><button id="parse" class="btn secondary">Parse with OpenAI</button><button id="run" class="btn primary" disabled>Run backtest</button></div>
+          <p id="strategy-status" role="status"></p><details id="rule-details"><summary>Parsed rules</summary><pre id="rules"></pre></details><p id="run-result"></p></section>
+        <section id="ledger" class="panel">
+          <div class="panel-head"><h2>Trade History</h2><div class="file-picker"><input type="file" id="file" accept=".json,.csv" aria-describedby="file-name"><label class="btn secondary" for="file">Import trade records</label><button id="clear-records" class="btn secondary" type="button">Clear records</button><span id="file-name" aria-live="polite">No file selected</span></div></div>
+          <div class="filters"><label>Security <select id="symbol"></select></label><label>Side <select id="side"><option value="">Both sides</option><option>Buy</option><option>Sell</option></select></label><button id="sort-time" class="btn secondary" type="button">Time ↓</button><span id="count"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>Execution time</th><th>Security</th><th>Side</th><th>Shares</th><th>Price (CNY)</th><th>Amount (CNY)</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+        <section class="panel module-box" id="sim" hidden><h2>Simulated Fills</h2><p id="sim-note"></p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Side</th><th>Contracts</th><th>Fill price</th></tr></thead><tbody id="sim-body"></tbody></table></div></section>
+        <section id="performance" class="panel" hidden>
+          <div class="panel-head"><h2>Profit by Security</h2><label>Rank by <select id="rank"><option value="profit">Realized gross P&L</option><option value="turnover">Turnover</option></select></label></div>
+          <p class="analysis-total" id="total"></p><div id="ranks"></div>
+          <p class="table-footer">Trades are matched first in, first out by security. Gross profit includes matched sales before fees and taxes.</p>
+        </section>
+        <section id="calendar" class="panel" hidden>
+          <div class="panel-head"><h2>Trading Calendar</h2><label>Month <select id="month"></select></label></div>
+          <div class="month-grid" id="days"></div><p class="table-footer" id="day-detail" aria-live="polite"></p>
+        </section>
+        </div><aside class="panel module-box" id="assistant"><header class="panel-head"><h2 id="assistant-title"></h2><span class="provider">OpenAI</span></header>
+          <form id="ask-form"><label for="question">Your question</label><input id="question" maxlength="1000" type="text"><button class="btn secondary" id="ask">Send question and summary</button></form><pre id="answer" aria-live="polite"></pre></aside></div>
+      </div></main></div></body></html>
